@@ -1,0 +1,7 @@
+api >> py > postgress 
+  airflow
+  py 
+  postgress
+  qirflow 
+  netweoks 
+  vol 
