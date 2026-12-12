@@ -1,40 +1,52 @@
+
 import requests
-import pandas as pd
 import os
 from dotenv import load_dotenv
+import pandas as pd
 
 load_dotenv()
 
 
 def extract_countries(api, key):
-    response = requests.get(api, headers={"Authorization": "Bearer " + key})
-    response = response.json()
-    data = response["data"]
-    col = ["name", "code", "capital", "population", "currency", "languages"]
-    rows = []
-    for country in data["objects"]:
-        name = country["names"]["common"]
-        code = country["codes"]["alpha_2"]
-        capital = country["capitals"][0]["name"] if country["capitals"] else "N/A"
-        population = country["population"]
-        currency = country["currencies"][0]["name"] if country["currencies"] else "N/A"
-        languages = (
-            [language["name"] for language in country["languages"]]
-            if country["languages"]
-            else []
+    offset = 0
+    limit = 25
+
+    all_records = []
+
+    while True:
+
+        response = requests.get(
+            api,
+            headers={"Authorization": f"Bearer {key}"},
+            params={
+                "offset": offset,
+                "limit": limit
+            },
+            timeout=30
         )
-        new_row = {
-            "name": name,
-            "code": code,
-            "capital": capital,
-            "population": population,
-            "currency": currency,
-            "languages": languages,
-        }
-        rows.append(new_row)
 
-    df = pd.DataFrame(rows, columns=col)
-    return df
+        response.raise_for_status()
+
+        result = response.json()
+
+        data = result["data"]
+
+        records = data["objects"]
+        meta = data["meta"]
+
+        all_records.extend(records)
+
+        print(
+            f"Offset: {meta['offset']} | "
+            f"Count: {meta['count']} | "
+            f"Total extracted: {len(all_records)}"
+        )
+
+        if not meta["more"] :
+            break
+
+        offset += meta["count"]
+
+    return all_records
 
 
-print(extract_countries(os.getenv("COUNTRY_API_URL"), os.getenv("COUNTRY_API_KEY")))

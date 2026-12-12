@@ -1,0 +1,1 @@
+INSERT into staging.countries VALUES()

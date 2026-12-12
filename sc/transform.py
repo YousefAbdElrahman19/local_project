@@ -1,31 +1,76 @@
+
 import pandas as pd
-import numpy as np
 
-def transform_countries(df):
-    # 1. Clean up "N/A" strings from the Extract phase and turn them into real NULLs (NaN)
-    # Databases prefer actual NULLs over the text "N/A"
-    df.replace("N/A", np.nan, inplace=True)
-    
-    # 2. Handle the Languages list (Your original logic, perfectly fine!)
-    df["languages"] = df["languages"].apply(lambda x: ", ".join(x) if isinstance(x, list) else x)
+def transform_countries(data):
 
-    # 3. Cast Population to Integer
-    # APIs sometimes send numbers as strings. We force it to numeric, and if it fails, make it NaN
-    df["population"] = pd.to_numeric(df["population"], errors='coerce').astype('Int64') 
-    # Note: 'Int64' (capital I) is a pandas nullable integer type, which allows NaN values!
+    countries_data = []
 
-    # 4. Handle empty strings for Code (e.g., Abkhazia)
-    # If the code is an empty string, turn it into a real NULL
-    df["code"] = df["code"].replace("", np.nan)
+    for row in data:
 
-    # 5. Strip any accidental whitespace from text columns
-    text_cols = ["name", "code", "capital", "currency", "languages"]
-    for col in text_cols:
-        df[col] = df[col].astype(str).str.strip()
-        # Re-apply NaN where the string was literally "nan" after stripping
-        df[col] = df[col].replace("nan", np.nan)
+        names = row.get("names") or {}
+        codes = row.get("codes") or {}
+        area = row.get("area") or {}
+        coordinates = row.get("coordinates") or {}
+        flag = row.get("flag") or {}
+        postal_code = row.get("postal_code") or {}
 
-    # 6. Drop completely empty rows if the API returned garbage data
-    df.dropna(how='all', inplace=True)
+        country = {
+            # Names
+            "common_name": names.get("common"),
+            "official_name": names.get("official"),
+            "native_names": names.get("native") or {},
+            "translations": names.get("translations") or {},
+            "alternates": names.get("alternates") or [],
 
-    return df
+            # Codes
+            "alpha_2": codes.get("alpha_2"),
+            "alpha_3": codes.get("alpha_3"),
+            "ccn3": codes.get("ccn3"),
+            "cioc": codes.get("cioc"),
+            "fifa": codes.get("fifa"),
+            "fips": codes.get("fips"),
+            "gec": codes.get("gec"),
+
+            # Capitals
+            "capitals": row.get("capitals") or [],
+
+            # Flag
+            "flag": flag,
+
+            # Geography
+            "region": row.get("region"),
+            "subregion": row.get("subregion"),
+            "area_km2": area.get("kilometers"),
+            "area_miles2": area.get("miles"),
+            "borders": row.get("borders") or [],
+            "continents": row.get("continents") or [],
+            "latitude": coordinates.get("lat"),
+            "longitude": coordinates.get("lng"),
+
+            # Currencies
+            "currencies": row.get("currencies") or [],
+
+            # Languages
+            "languages": row.get("languages") or [],
+
+            # Population
+            "population": row.get("population"),
+
+            # Other lists
+            "timezones": row.get("timezones") or [],
+            "tlds": row.get("tlds") or [],
+
+            # Postal code
+            "postal_code": postal_code,
+
+            # Government
+            "government_type": row.get("government_type"),
+            "landlocked": row.get("landlocked"),
+
+            # Memberships
+            "memberships": row.get("memberships") or {}
+        }
+
+        countries_data.append(country)
+
+    return pd.DataFrame(countries_data)

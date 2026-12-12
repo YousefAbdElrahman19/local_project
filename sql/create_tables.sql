@@ -1,5 +1,12 @@
--- DROP TABLE IF EXISTS countries;
--- psql -U youssef -d country_data
--- CREATE SCHEMA staging;
--- CREATE TABLE staging.countries (...);
-drop table if exists countries;
+-- Create schema
+CREATE SCHEMA IF NOT EXISTS staging;
+
+-- Create countries table
+CREATE TABLE IF NOT EXISTS staging.countries (
+    name VARCHAR(100),
+    code CHAR(4),
+    capital VARCHAR(100),
+    population BIGINT,
+    currency VARCHAR(100),
+    languages TEXT[]
+);

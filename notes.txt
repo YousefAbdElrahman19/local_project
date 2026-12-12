@@ -4,4 +4,11 @@ api >> py > postgress
   postgress
   qirflow 
   netweoks 
-  vol 
+#  pip freeze > requirements.txt
+
+dict_keys(['names', 'codes', 'capitals', 'flag', 'region', 'subregion', 'area', 'assets', 'borders', 'calling_codes', 'cars', 'classification', 'continents', 'coordinates', 'currencies', 'date', 'demonyms', 'descriptions', 'economy', 'government_type', 'landlocked', 'languages', 'leaders', 'links', 'memberships', 'number_format', 'parent', 'population', 'postal_code', 'timezones', 'tlds', 'units', 'uuid', '_meta'])
+clean modling 
+make anly 
+vis 
+may go for ai ... 
+mange airlofw psotgress py by docker 
