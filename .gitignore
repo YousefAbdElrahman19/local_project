@@ -2,7 +2,9 @@
 .venv/
 venv/
 env/
-
+.myvenv/
+myvenv/
+myenv/
 # Environment variables
 .env
 
