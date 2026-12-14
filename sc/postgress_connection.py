@@ -1,7 +1,9 @@
 
+import json
 import os
 import psycopg2
 from dotenv import load_dotenv
+from zmq import NULL
 
 load_dotenv()
 
@@ -84,35 +86,21 @@ def all_files(conn):
         conn.close()
         print("Connection closed.")
 
-def load(conn, data):
+
+
+def load_bronze(conn, records, run_id):
     try:
         with conn.cursor() as cur:
-            cur.execute("""
-                INSERT INTO staging.countries
-                (name, code, capital, population, currency, languages)
-                VALUES (%s, %s, %s, %s, %s, %s)
-            """, data)
-
+            for rec in records:
+                cur.execute(
+                    "INSERT INTO bronze.countries_raw (payload, run_id) VALUES (%s::jsonb, %s)",
+                    (json.dumps(rec), run_id)
+                )
         conn.commit()
-        print(f"Inserted: {data[0]}")
-
+        print(f"Inserted {len(records)} rows")
     except Exception as e:
         conn.rollback()
         print(f"Error executing insert: {e}")
         raise
 
-# 5. Main execution
-if __name__ == "__main__":
 
-    try:
-        # Create database
-        create_db()
-
-        # Connect to the new database
-        conn = get_connection()
-
-        # Execute SQL files
-        all_files(conn)
-
-    except Exception as e:
-        print(f"Pipeline initialization failed: {e}")

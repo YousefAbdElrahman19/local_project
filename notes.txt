@@ -12,3 +12,4 @@ make anly
 vis 
 may go for ai ... 
 mange airlofw psotgress py by docker 
+mang ethe ids logic 
